@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>比例、實體尺寸與像素/解析度換算器</title>
+  <meta name="description" content="免費線上比例、實體尺寸（公分/吋/公尺/公釐）與像素、解析度（px/cm、DPI/PPI）即時互轉工具，內建 A4、B5、明信片、海報與各種螢幕比例預設值及視覺化比例尺預覽。" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8M17ER277G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-8M17ER277G');
+  </script>
+
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --text-muted: #486581;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --ruler: #64748b;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s ease;
+    }
+
+    .home-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--accent-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .preset-bar label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e40af;
+      white-space: nowrap;
+    }
+
+    .preset-bar select {
+      flex: 1;
+      min-width: 210px;
+      padding: 9px 12px;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .lock-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .lock-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .field-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-header label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-row input[type="number"],
+    .input-row select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-row input[type="number"] {
+      flex: 1;
+      min-width: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-row select {
+      min-width: 118px;
+      font-size: 0.9rem;
+    }
+
+    .input-row input[type="number"]:focus,
+    .input-row select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .ratio-info {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ratio-info strong {
+      color: var(--text);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* 比例尺預覽區 */
+    .preview-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preview-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .preview-stage {
+      position: relative;
+      background:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        #f8fafc;
+      background-size: 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 320px;
+      padding: 36px 28px 36px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .preview-box {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(59, 130, 246, 0.08));
+      border: 2px solid var(--primary);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      transition: width 0.15s ease, height 0.15s ease;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .preview-sub {
+      font-size: 0.74rem;
+      color: #3b82f6;
+      margin-top: 2px;
+    }
+
+    /* 上方水平比例尺 */
+    .ruler-x {
+      position: absolute;
+      top: -22px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      border-bottom: 1.5px solid var(--ruler);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.7rem;
+      color: var(--ruler);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ruler-x .tick {
+      width: 1.5px;
+      height: 6px;
+      background: var(--ruler);
+    }
+
+    .ruler-x .tick.major {
+      height: 10px;
+    }
+
+    .ruler-x-text {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    /* 左側垂直比例尺 */
+    .ruler-y {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -22px;
+      width: 14px;
+      border-right: 1.5px solid var(--ruler);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .ruler-y .tick {
+      height: 1.5px;
+      width: 6px;
+      background: var(--ruler);
+    }
+
+    .ruler-y .tick.major {
+      width: 10px;
+    }
+
+    .ruler-y-text {
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    /* 底部參考比例尺 */
+    .scale-bar-legend {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .scale-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scale-bar {
+      height: 8px;
+      border: 1.5px solid #334155;
+      border-top: none;
+      background: repeating-linear-gradient(
+        to right,
+        #334155 0,
+        #334155 50%,
+        transparent 50%,
+        transparent 100%
+      );
+      background-size: 50% 100%;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 10px 36px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .inputs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-row {
+        flex-wrap: nowrap;
+      }
+
+      .input-row select {
+        min-width: 102px;
+        padding: 10px 8px;
+        font-size: 0.85rem;
+      }
+
+      .preview-stage {
+        min-height: 260px;
+        padding: 36px 18px 28px 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>比例、實體尺寸與像素換算器</h1>
+        <p>修改任一數值，其他欄位同步更新並即時顯示比例尺預覽</p>
+      </div>
+      <a class="home-btn" href="index.html" aria-label="回到首頁">← 回到首頁</a>
+    </header>
+
+    <main class="card">
+      <!-- 快速套用制式比例/尺寸 -->
+      <div class="preset-bar">
+        <label for="presetSelect">快速套用制式尺寸 / 比例</label>
+        <select id="presetSelect">
+          <option value="">-- 選擇常用或冷門規格（例如 A4、B5、明信片、螢幕比例） --</option>
+
+          <optgroup label="ISO A 系列紙張">
+            <option value="size,84.1,118.9,cm">A0 (84.1 × 118.9 cm)</option>
+            <option value="size,59.4,84.1,cm">A1 (59.4 × 84.1 cm)</option>
+            <option value="size,42.0,59.4,cm">A2 (42.0 × 59.4 cm)</option>
+            <option value="size,29.7,42.0,cm">A3 (29.7 × 42.0 cm)</option>
+            <option value="size,21.0,29.7,cm" selected>A4 (21.0 × 29.7 cm)</option>
+            <option value="size,14.8,21.0,cm">A5 (14.8 × 21.0 cm)</option>
+            <option value="size,10.5,14.8,cm">A6 (10.5 × 14.8 cm)</option>
+            <option value="size,7.4,10.5,cm">A7 (7.4 × 10.5 cm)</option>
+            <option value="size,5.2,7.4,cm">A8 (5.2 × 7.4 cm)</option>
+          </optgroup>
+
+          <optgroup label="ISO B 系列紙張（國際標準）">
+            <option value="size,70.7,100.0,cm">B1 (70.7 × 100.0 cm)</option>
+            <option value="size,50.0,70.7,cm">B2 (50.0 × 70.7 cm)</option>
+            <option value="size,35.3,50.0,cm">B3 (35.3 × 50.0 cm)</option>
+            <option value="size,25.0,35.3,cm">B4 (25.0 × 35.3 cm)</option>
+            <option value="size,17.6,25.0,cm">B5 (17.6 × 25.0 cm)</option>
+            <option value="size,12.5,17.6,cm">B6 (12.5 × 17.6 cm)</option>
+          </optgroup>
+
+          <optgroup label="JIS B 系列紙張（台灣/日本常用）">
+            <option value="size,25.7,36.4,cm">JIS B4 (25.7 × 36.4 cm)</option>
+            <option value="size,18.2,25.7,cm">JIS B5 (18.2 × 25.7 cm)</option>
+            <option value="size,12.8,18.2,cm">JIS B6 (12.8 × 18.2 cm)</option>
+          </optgroup>
+
+          <optgroup label="美規紙張">
+            <option value="size,8.5,11,in">US Letter (8.5 × 11 in)</option>
+            <option value="size,8.5,14,in">US Legal (8.5 × 14 in)</option>
+            <option value="size,11,17,in">Tabloid / Ledger (11 × 17 in)</option>
+          </optgroup>
+
+          <optgroup label="明信片 / 卡片 / 書籍">
+            <option value="size,10.0,14.8,cm">標準明信片 (10.0 × 14.8 cm)</option>
+            <option value="size,10.5,14.8,cm">台灣/日本明信片 A6 (10.5 × 14.8 cm)</option>
+            <option value="size,9.0,5.4,cm">台灣名片 (9.0 × 5.4 cm)</option>
+            <option value="size,9.1,5.5,cm">日本名片 (9.1 × 5.5 cm)</option>
+            <option value="size,8.56,5.398,cm">信用卡 / 身分證 ID-1 (8.56 × 5.4 cm)</option>
+            <option value="size,14.8,21.0,cm">菊版/A5 書籍 (14.8 × 21.0 cm)</option>
+            <option value="size,10.5,17.3,cm">文庫本 (10.5 × 17.3 cm)</option>
+          </optgroup>
+
+          <optgroup label="海報 / 印刷展示">
+            <option value="size,60,90,cm">常見直式海報 60×90 cm</option>
+            <option value="size,50,70,cm">歐洲海報 50×70 cm</option>
+            <option value="size,18,24,in">美規海報 18×24 in</option>
+            <option value="size,24,36,in">大型海報 24×36 in</option>
+            <option value="size,27,40,in">電影海報 One-Sheet (27×40 in)</option>
+            <option value="size,80,200,cm">易拉展立牌 (80 × 200 cm)</option>
+          </optgroup>
+
+          <optgroup label="相片沖洗尺寸">
+            <option value="size,3.5,5,in">3R / 3.5×5 in</option>
+            <option value="size,4,6,in">4R / 4×6 in (最常見)</option>
+            <option value="size,5,7,in">5R / 5×7 in</option>
+            <option value="size,6,8,in">6R / 6×8 in</option>
+            <option value="size,8,10,in">8R / 8×10 in</option>
+            <option value="size,8,12,in">8×12 in</option>
+            <option value="size,10,12,in">10×12 in</option>
+            <option value="size,12,18,in">12×18 in</option>
+            <option value="size,3.5,4.5,cm">台灣證件照 2吋 (3.5 × 4.5 cm)</option>
+          </optgroup>
+
+          <optgroup label="螢幕 / 電視 / 電影比例">
+            <option value="ratio,16,9">16:9（Full HD / 4K / 一般寬螢幕）</option>
+            <option value="ratio,16,10">16:10（筆電 / 創作螢幕）</option>
+            <option value="ratio,4,3">4:3（傳統螢幕 / iPad）</option>
+            <option value="ratio,3,2">3:2（單眼相機 / Surface）</option>
+            <option value="ratio,5,4">5:4（舊式 1280×1024 螢幕）</option>
+            <option value="ratio,21,9">21:9（超寬帶魚螢幕）</option>
+            <option value="ratio,32,9">32:9（雙倍超寬螢幕）</option>
+            <option value="ratio,2.39,1">2.39:1（電影寬銀幕 Scope）</option>
+            <option value="ratio,1.85,1">1.85:1（院線平寬 Flat）</option>
+            <option value="ratio,1.43,1">1.43:1（IMAX 70mm）</option>
+            <option value="ratio,1.9,1">1.9:1（DCI 4K 數位電影）</option>
+            <option value="ratio,1.618,1">1.618:1（黃金比例 Golden Ratio）</option>
+            <option value="ratio,1.414,1">1.414:1（白銀比例 / √2 ISO 紙張）</option>
+          </optgroup>
+
+          <optgroup label="社群媒體 / 直式比例">
+            <option value="ratio,1,1">1:1（正方形 / IG 貼文）</option>
+            <option value="ratio,4,5">4:5（IG 直式貼文）</option>
+            <option value="ratio,9,16">9:16（限時動態 / Shorts / Reels）</option>
+            <option value="ratio,2,3">2:3（Pinterest / 直式相片）</option>
+          </optgroup>
+        </select>
+
+        <label class="lock-toggle" title="開啟後調整單邊時，另一邊會自動保持相同比例">
+          <input type="checkbox" id="lockRatio" checked />
+          鎖定長寬比
+        </label>
+      </div>
+
+      <!-- 四個主要輸入框 -->
+      <div class="inputs-grid">
+        <!-- 1. 實體寬度 / 比例寬 -->
+        <div class="field-box">
+          <div class="field-header">
+            <label for="physW">實體寬度 / 比例 (W)</label>
+            <span class="badge">第 1 組</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="physW" step="any" min="0.0001" value="21" />
+            <select id="physUnit" aria-label="實體尺寸單位">
+              <option value="cm" selected>公分 (cm)</option>
+              <option value="mm">公釐 (mm)</option>
+              <option value="m">公尺 (m)</option>
+              <option value="in">英吋 (in)</option>
+              <option value="pt">點 (pt)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2. 實體高度 / 比例高 -->
+        <div class="field-box">
+          <div class="field-header">
+            <label for="physH">實體高度 / 比例 (H)</label>
+            <span class="badge">第 1 組</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="physH" step="any" min="0.0001" value="29.7" />
+            <span style="display:flex;align-items:center;padding:0 12px;font-size:0.88rem;color:#486581;background:#f1f5f9;border:1px solid #d9e2ec;border-radius:8px;min-width:118px;justify-content:center;" id="physUnitMirror">公分 (cm)</span>
+          </div>
+        </div>
+
+        <!-- 3. 像素寬度與高度 -->
+        <div class="field-box">
+          <div class="field-header">
+            <label for="pxW">像素寬度 (Width px)</label>
+            <span class="badge">第 2 組</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="pxW" step="1" min="1" value="2480" />
+            <span style="display:flex;align-items:center;padding:0 12px;font-size:0.88rem;color:#486581;background:#f1f5f9;border:1px solid #d9e2ec;border-radius:8px;min-width:68px;justify-content:center;">px</span>
+          </div>
+        </div>
+
+        <div class="field-box">
+          <div class="field-header">
+            <label for="pxH">像素高度 (Height px)</label>
+            <span class="badge">第 2 組</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="pxH" step="1" min="1" value="3508" />
+            <span style="display:flex;align-items:center;padding:0 12px;font-size:0.88rem;color:#486581;background:#f1f5f9;border:1px solid #d9e2ec;border-radius:8px;min-width:68px;justify-content:center;">px</span>
+          </div>
+        </div>
+
+        <!-- 4. 解析度 -->
+        <div class="field-box full">
+          <div class="field-header">
+            <label for="resVal">解析度（每單位像素數）</label>
+            <span class="badge">解析度換算</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="resVal" step="any" min="0.0001" value="118.11" />
+            <select id="resUnit" aria-label="解析度單位">
+              <option value="cm" selected>像素 / 公分 (px/cm)</option>
+              <option value="in">像素 / 英吋 (DPI / PPI)</option>
+              <option value="mm">像素 / 公釐 (px/mm)</option>
+              <option value="m">像素 / 公尺 (px/m)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-sm" id="swapBtn">⇄ 長寬對調</button>
+        <button type="button" class="btn-sm" id="dpi72Btn">螢幕常用 72 DPI</button>
+        <button type="button" class="btn-sm" id="dpi150Btn">中等印刷 150 DPI</button>
+        <button type="button" class="btn-sm" id="dpi300Btn">高清印刷 300 DPI</button>
+      </div>
+
+      <div class="ratio-info">
+        <span>最簡比例：<strong id="ratioText">1 : 1.414</strong></span>
+        <span>對角線尺寸：<strong id="diagText">--</strong></span>
+        <span>總像素：<strong id="mpText">--</strong></span>
+        <span>目前 DPI：<strong id="dpiMirror">300 DPI</strong></span>
+      </div>
+    </main>
+
+    <!-- 帶有比例尺的實際比例預覽框 -->
+    <section class="card">
+      <div class="preview-header">
+        <h2>實際比例預覽與比例尺</h2>
+        <span style="font-size:0.84rem;color:var(--text-muted);" id="scaleInfo">縮放比例計算中...</span>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="preview-wrapper" id="previewWrapper">
+          <div class="ruler-x" id="rulerX">
+            <span class="ruler-x-text" id="rulerXText">21 cm</span>
+          </div>
+          <div class="ruler-y" id="rulerY">
+            <span class="ruler-y-text" id="rulerYText">29.7 cm</span>
+          </div>
+          <div class="preview-box" id="previewBox">
+            <div class="preview-label" id="previewLabel">21 × 29.7 cm</div>
+            <div class="preview-sub" id="previewSub">2480 × 3508 px</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scale-bar-legend">
+        <div class="scale-bar-wrap">
+          <div class="scale-bar" id="scaleBar" style="width:80px;"></div>
+          <span id="scaleBarLabel">參考比例尺：--</span>
+        </div>
+        <span>方框形狀會依輸入長寬比例即時變化</span>
+      </div>
+    </section>
+
+    <footer>
+      <p>提示：若在「鎖定長寬比」開啟時修改寬或高，另一邊會自動等比例縮放；取消勾選即可自由輸入新比例。</p>
+    </footer>
+  </div>
+
+  <script>
+    // 各單位換算成「公分 (cm)」的倍率
+    const TO_CM = {
+      mm: 0.1,
+      cm: 1,
+      m: 100,
+      in: 2.54,
+      pt: 2.54 / 72
+    };
+
+    const UNIT_LABELS = {
+      cm: "公分 (cm)",
+      mm: "公釐 (mm)",
+      m: "公尺 (m)",
+      in: "英吋 (in)",
+      pt: "點 (pt)"
+    };
+
+    // 內部狀態一律以 cm 與 px/cm 儲存，避免單位切換累積誤差
+    let state = {
+      wCm: 21.0,
+      hCm: 29.7,
+      pxPerCm: 300 / 2.54, // 預設 300 DPI
+      aspect: 21.0 / 29.7
+    };
+
+    const el = {
+      presetSelect: document.getElementById("presetSelect"),
+      lockRatio: document.getElementById("lockRatio"),
+      physW: document.getElementById("physW"),
+      physH: document.getElementById("physH"),
+      physUnit: document.getElementById("physUnit"),
+      physUnitMirror: document.getElementById("physUnitMirror"),
+      pxW: document.getElementById("pxW"),
+      pxH: document.getElementById("pxH"),
+      resVal: document.getElementById("resVal"),
+      resUnit: document.getElementById("resUnit"),
+      swapBtn: document.getElementById("swapBtn"),
+      dpi72Btn: document.getElementById("dpi72Btn"),
+      dpi150Btn: document.getElementById("dpi150Btn"),
+      dpi300Btn: document.getElementById("dpi300Btn"),
+      ratioText: document.getElementById("ratioText"),
+      diagText: document.getElementById("diagText"),
+      mpText: document.getElementById("mpText"),
+      dpiMirror: document.getElementById("dpiMirror"),
+      previewStage: document.getElementById("previewStage"),
+      previewBox: document.getElementById("previewBox"),
+      previewLabel: document.getElementById("previewLabel"),
+      previewSub: document.getElementById("previewSub"),
+      rulerX: document.getElementById("rulerX"),
+      rulerY: document.getElementById("rulerY"),
+      rulerXText: document.getElementById("rulerXText"),
+      rulerYText: document.getElementById("rulerYText"),
+      scaleInfo: document.getElementById("scaleInfo"),
+      scaleBar: document.getElementById("scaleBar"),
+      scaleBarLabel: document.getElementById("scaleBarLabel")
+    };
+
+    function fmt(num, maxDecimals = 2) {
+      if (!isFinite(num)) return "";
+      const fixed = Number(num.toFixed(maxDecimals));
+      return fixed.toString();
+    }
+
+    function gcd(a, b) {
+      a = Math.round(a);
+      b = Math.round(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function getAspectText(w, h) {
+      if (w <= 0 || h <= 0) return "--";
+      // 嘗試簡化常見整數比例
+      const scaledW = Math.round(w * 100);
+      const scaledH = Math.round(h * 100);
+      const g = gcd(scaledW, scaledH);
+      const rw = scaledW / g;
+      const rh = scaledH / g;
+      if (rw <= 50 && rh <= 50) {
+        return `${rw} : ${rh}`;
+      }
+      if (w >= h) {
+        return `${fmt(w / h, 3)} : 1`;
+      } else {
+        return `1 : ${fmt(h / w, 3)}`;
+      }
+    }
+
+    function render(skipId = null) {
+      const pUnit = el.physUnit.value;
+      const rUnit = el.resUnit.value;
+
+      const wUnit = state.wCm / TO_CM[pUnit];
+      const hUnit = state.hCm / TO_CM[pUnit];
+      const pxWVal = state.wCm * state.pxPerCm;
+      const pxHVal = state.hCm * state.pxPerCm;
+      const resUnitVal = state.pxPerCm * TO_CM[rUnit];
+
+      if (skipId !== "physW") el.physW.value = fmt(wUnit, 3);
+      if (skipId !== "physH") el.physH.value = fmt(hUnit, 3);
+      if (skipId !== "pxW") el.pxW.value = Math.max(1, Math.round(pxWVal));
+      if (skipId !== "pxH") el.pxH.value = Math.max(1, Math.round(pxHVal));
+      if (skipId !== "resVal") el.resVal.value = fmt(resUnitVal, 2);
+
+      el.physUnitMirror.textContent = UNIT_LABELS[pUnit];
+
+      const diagCm = Math.hypot(state.wCm, state.hCm);
+      const diagIn = diagCm / 2.54;
+      const mp = (pxWVal * pxHVal) / 1e6;
+      const dpi = state.pxPerCm * 2.54;
+
+      el.ratioText.textContent = getAspectText(state.wCm, state.hCm);
+      el.diagText.textContent = `${fmt(diagCm / TO_CM[pUnit], 2)} ${pUnit} (${fmt(diagIn, 1)} in)`;
+      el.mpText.textContent = mp >= 0.01 ? `${fmt(mp, 2)} MP` : `${Math.round(pxWVal * pxHVal).toLocaleString()} px`;
+      el.dpiMirror.textContent = `${fmt(dpi, 1)} DPI`;
+
+      updatePreview(wUnit, hUnit, pUnit, Math.round(pxWVal), Math.round(pxHVal));
+    }
+
+    function buildTicks(container, count, keepTextEl) {
+      Array.from(container.children).forEach(child => {
+        if (child !== keepTextEl) container.removeChild(child);
+      });
+      for (let i = 0; i <= count; i++) {
+        const tick = document.createElement("span");
+        tick.className = "tick" + (i === 0 || i === count || i === Math.floor(count / 2) ? " major" : "");
+        container.appendChild(tick);
+      }
+    }
+
+    function updatePreview(wUnit, hUnit, pUnit, pxW, pxH) {
+      const stageRect = el.previewStage.getBoundingClientRect();
+      const maxW = Math.max(140, stageRect.width - 100);
+      const maxH = Math.max(160, 260);
+
+      const safeW = Math.max(state.wCm, 0.0001);
+      const safeH = Math.max(state.hCm, 0.0001);
+
+      const scale = Math.min(maxW / safeW, maxH / safeH); // 畫面 px / 實際 cm
+      const drawW = Math.max(24, safeW * scale);
+      const drawH = Math.max(24, safeH * scale);
+
+      el.previewBox.style.width = `${drawW}px`;
+      el.previewBox.style.height = `${drawH}px`;
+
+      el.previewLabel.textContent = `${fmt(wUnit, 2)} × ${fmt(hUnit, 2)} ${pUnit}`;
+      el.previewSub.textContent = `${pxW.toLocaleString()} × ${pxH.toLocaleString()} px`;
+
+      el.rulerXText.textContent = `${fmt(wUnit, 2)} ${pUnit}`;
+      el.rulerYText.textContent = `${fmt(hUnit, 2)} ${pUnit}`;
+
+      buildTicks(el.rulerX, 8, el.rulerXText);
+      buildTicks(el.rulerY, 8, el.rulerYText);
+
+      // 計算漂亮的參考比例尺長度（目標約 50~120px）
+      const niceSteps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
+      const unitScale = scale * TO_CM[pUnit]; // 畫面 px / 1 目前單位
+      let chosen = niceSteps[0];
+      for (const s of niceSteps) {
+        if (s * unitScale <= 130) chosen = s;
+      }
+      let barPx = chosen * unitScale;
+      if (barPx < 24) {
+        barPx = 80;
+        chosen = barPx / unitScale;
+      }
+      el.scaleBar.style.width = `${barPx}px`;
+      el.scaleBarLabel.textContent = `參考比例尺：${fmt(chosen, 2)} ${pUnit}`;
+      el.scaleInfo.textContent = `預覽縮放：約 1 ${pUnit} = ${fmt(unitScale, 1)} 螢幕像素`;
+    }
+
+    // 事件監聽：實體寬度
+    el.physW.addEventListener("input", () => {
+      const val = parseFloat(el.physW.value);
+      if (!(val > 0)) return;
+      state.wCm = val * TO_CM[el.physUnit.value];
+      if (el.lockRatio.checked) {
+        state.hCm = state.wCm / state.aspect;
+      } else {
+        state.aspect = state.wCm / state.hCm;
+      }
+      render("physW");
+    });
+
+    // 事件監聽：實體高度
+    el.physH.addEventListener("input", () => {
+      const val = parseFloat(el.physH.value);
+      if (!(val > 0)) return;
+      state.hCm = val * TO_CM[el.physUnit.value];
+      if (el.lockRatio.checked) {
+        state.wCm = state.hCm * state.aspect;
+      } else {
+        state.aspect = state.wCm / state.hCm;
+      }
+      render("physH");
+    });
+
+    // 事件監聽：切換實體單位
+    el.physUnit.addEventListener("change", () => {
+      render();
+    });
+
+    // 事件監聽：像素寬度
+    el.pxW.addEventListener("input", () => {
+      const val = parseFloat(el.pxW.value);
+      if (!(val > 0)) return;
+      state.wCm = val / state.pxPerCm;
+      if (el.lockRatio.checked) {
+        state.hCm = state.wCm / state.aspect;
+      } else {
+        state.aspect = state.wCm / state.hCm;
+      }
+      render("pxW");
+    });
+
+    // 事件監聽：像素高度
+    el.pxH.addEventListener("input", () => {
+      const val = parseFloat(el.pxH.value);
+      if (!(val > 0)) return;
+      state.hCm = val / state.pxPerCm;
+      if (el.lockRatio.checked) {
+        state.wCm = state.hCm * state.aspect;
+      } else {
+        state.aspect = state.wCm / state.hCm;
+      }
+      render("pxH");
+    });
+
+    // 事件監聽：解析度數值
+    el.resVal.addEventListener("input", () => {
+      const val = parseFloat(el.resVal.value);
+      if (!(val > 0)) return;
+      state.pxPerCm = val / TO_CM[el.resUnit.value];
+      render("resVal");
+    });
+
+    // 事件監聽：解析度單位
+    el.resUnit.addEventListener("change", () => {
+      render();
+    });
+
+    // 事件監聽：快速套用預設尺寸或比例
+    el.presetSelect.addEventListener("change", () => {
+      const raw = el.presetSelect.value;
+      if (!raw) return;
+      const parts = raw.split(",");
+      const type = parts[0];
+
+      if (type === "size") {
+        const w = parseFloat(parts[1]);
+        const h = parseFloat(parts[2]);
+        const unit = parts[3];
+        el.physUnit.value = unit;
+        state.wCm = w * TO_CM[unit];
+        state.hCm = h * TO_CM[unit];
+        state.aspect = state.wCm / state.hCm;
+      } else if (type === "ratio") {
+        const rw = parseFloat(parts[1]);
+        const rh = parseFloat(parts[2]);
+        state.aspect = rw / rh;
+        // 保持原本寬度，依新比例重算高度
+        state.hCm = state.wCm / state.aspect;
+      }
+      render();
+    });
+
+    // 長寬對調
+    el.swapBtn.addEventListener("click", () => {
+      const tmp = state.wCm;
+      state.wCm = state.hCm;
+      state.hCm = tmp;
+      state.aspect = state.wCm / state.hCm;
+      render();
+    });
+
+    // 常用 DPI 快捷鍵
+    function setDpi(dpi) {
+      state.pxPerCm = dpi / 2.54;
+      render();
+    }
+    el.dpi72Btn.addEventListener("click", () => setDpi(72));
+    el.dpi150Btn.addEventListener("click", () => setDpi(150));
+    el.dpi300Btn.addEventListener("click", () => setDpi(300));
+
+    // 視窗縮放時重繪比例尺預覽
+    window.addEventListener("resize", () => render());
+
+    // 初始化
+    render();
+  </script>
+</body>
+</html>
